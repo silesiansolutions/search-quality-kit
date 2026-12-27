@@ -2,24 +2,13 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config/loadConfig.js";
 import { presetNames } from "../src/config/presets.js";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const cli = path.join(repositoryRoot, "src/cli/index.ts");
 const roots: string[] = [];
-
-beforeAll(() => {
-  const result = spawnSync("npm", ["run", "build"], {
-    cwd: repositoryRoot,
-    encoding: "utf8",
-  });
-  if (result.status !== 0)
-    throw new Error(
-      `Could not build the public package entrypoint: ${result.stderr}`,
-    );
-}, 30_000);
 
 function run(args: string[]) {
   return spawnSync(process.execPath, ["--import", "tsx", cli, ...args], {
