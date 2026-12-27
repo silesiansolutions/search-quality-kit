@@ -35,7 +35,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "smoke:packed": "node scripts/smoke-packed.mjs"
   },
   "engines": {
     "node": ">=24"

@@ -36,7 +36,7 @@ The tag must equal `v${package.version}`. The workflow then:
 
 1. installs dependencies on Node 24 with a current npm CLI;
 2. validates the tag/version contract;
-3. runs type checking, lint, tests, build, audit-safe packaging checks;
+3. runs type checking, lint, tests, build, audit-safe packaging checks, then installs the packed tarball in an empty directory and audits a two-page site with it;
 4. publishes the public package to npm through OIDC with automatic provenance;
 5. creates the GitHub Release only after npm publishing succeeds.
 

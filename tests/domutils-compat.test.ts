@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadHtml } from "../src/utils/html.js";
 
-type LockEntry = { version?: string; link?: boolean; dependencies?: Record<string, string> };
+type LockEntry = {
+  version?: string;
+  link?: boolean;
+  dependencies?: Record<string, string>;
+};
 
 const lock = JSON.parse(
   readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"),
@@ -27,6 +31,8 @@ describe("domutils compatibility module", () => {
 
   it("is still needed: the locked cheerio asks for domutils 3", () => {
     expect(lock.packages["node_modules/domutils"]?.link).toBe(true);
-    expect(lock.packages["node_modules/cheerio"]?.dependencies?.domutils).toMatch(/^\^3\./);
+    expect(
+      lock.packages["node_modules/cheerio"]?.dependencies?.domutils,
+    ).toMatch(/^\^3\./);
   });
 });

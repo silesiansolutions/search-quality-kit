@@ -46,6 +46,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run check
       - run: npm pack --dry-run
+      - run: npm run smoke:packed
 
       - name: Publish package to npm
         run: npm publish --access public
