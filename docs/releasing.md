@@ -32,11 +32,11 @@ The package is public and the repository URL in `package.json` must continue to 
    git push origin --follow-tags
    ```
 
-The tag must equal `v${package.version}`. The workflow then:
+The tag must equal `v${package.version}`. A separate `smoke` job first installs the packed tarball in an empty directory and audits a two-page site with it. That install has no lockfile, so the job runs with read-only permissions and never holds the publishing token. The `publish` job starts only after it passes. It then:
 
 1. installs dependencies on Node 24 with a current npm CLI;
 2. validates the tag/version contract;
-3. runs type checking, lint, tests, build, audit-safe packaging checks, then installs the packed tarball in an empty directory and audits a two-page site with it;
+3. runs type checking, lint, tests, build, audit-safe packaging checks;
 4. publishes the public package to npm through OIDC with automatic provenance;
 5. creates the GitHub Release only after npm publishing succeeds.
 
