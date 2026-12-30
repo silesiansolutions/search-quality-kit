@@ -1,5 +1,12 @@
-import { loadHtml, normalizedText, textFromSelection } from "../utils/html.js";
+import type { PageArtifact } from "../crawler/types.js";
 import {
+  loadHtml,
+  normalizedText,
+  textFromSelection,
+  visibleText,
+} from "../utils/html.js";
+import {
+  displayUrl,
   normalizeUrl,
   normalizeUrlWithoutQuery,
   pathAllowed,
@@ -13,10 +20,28 @@ const pageLike = (u: URL) => {
   const f = u.pathname.split("/").pop() ?? "";
   return !f.includes(".") || /\.html?$/.test(f);
 };
+/** The section a link names, or undefined when no matching id is expected. */
+function sectionOf(hash: string) {
+  const id = hash.slice(1).split(":~:")[0]!;
+  // "#top" needs no id; "#/x", "#!x" and "#tab=2" are read by scripts.
+  return !id || /^(top$|\/|!)|=|%3D/i.test(id) ? undefined : id;
+}
+
+/** Decodes valid escapes only, so a stray "%" does not spoil the rest. */
+function decoded(section: string) {
+  return section.replace(/(?:%[0-9a-f]{2})+/gi, (escapes) => {
+    try {
+      return decodeURIComponent(escapes);
+    } catch {
+      return escapes;
+    }
+  });
+}
+
 export const internalLinksCheck: CheckDefinition = {
   name: "internalLinks",
   description:
-    "Checks empty, malformed, broken, non-production, and orphan links.",
+    "Checks empty, malformed, broken, non-production, and orphan links, and links to missing page sections.",
   run({ crawl, config }) {
     const out = [],
       pages = new Map(crawl.pages.map((p) => [normalizeUrl(p.url), p])),
@@ -44,8 +69,65 @@ export const internalLinksCheck: CheckDefinition = {
       const file = crawl.assets.get(routeKey)?.file;
       return (file && pageByFile.get(file)) ?? routeKey;
     };
+    const pageByKey = new Map(pages);
+    for (const p of crawl.pages)
+      for (const url of [
+        p.initialUrl,
+        ...(p.redirects ?? []).map((h) => h.url),
+      ])
+        if (!pageByKey.has(normalizeUrl(url)))
+          pageByKey.set(normalizeUrl(url), p);
+    const idsByPage = new Map<PageArtifact, Set<string>>();
+    const sectionLinks = new Map<
+      string,
+      { target: PageArtifact; section: string; pages: Set<PageArtifact> }
+    >();
+    const shells = new Map<PageArtifact, boolean>();
+    // An app shell may add its ids in the browser, which this kit never runs.
+    const isShell = (page: PageArtifact) => {
+      const known = shells.get(page);
+      if (known !== undefined) return known;
+      const shell =
+        visibleText(page.html).length < config.rules.renderedHtml.minTextLength;
+      shells.set(page, shell);
+      return shell;
+    };
+    const collectSectionLink = (u: URL, from: PageArtifact) => {
+      const section = sectionOf(u.hash);
+      if (!section) return;
+      const key =
+        crawl.mode === "static"
+          ? incomingKey(normalizeUrlWithoutQuery(u.toString()))
+          : normalizeUrl(u.toString());
+      const target = pageByKey.get(key);
+      if (
+        !target ||
+        target.status < 200 ||
+        target.status >= 300 ||
+        !sameOrigin(target.url, crawl.publicBaseUrl) ||
+        !sameOrigin(from.url, crawl.publicBaseUrl)
+      )
+        return;
+      const link = `${normalizeUrl(target.url)}#${encodeURIComponent(decoded(section))}`;
+      const entry = sectionLinks.get(link) ?? {
+        target,
+        section,
+        pages: new Set<PageArtifact>(),
+      };
+      entry.pages.add(from);
+      sectionLinks.set(link, entry);
+    };
     for (const p of crawl.pages) {
       const $ = loadHtml(p.html);
+      const ids = new Set<string>();
+      $("[id],a[name]").each((_, e) => {
+        const id = $(e).attr("id"),
+          name = $(e).is("a") ? $(e).attr("name") : undefined;
+        if (id) ids.add(id);
+        if (name) ids.add(name);
+      });
+      idsByPage.set(p, ids);
+      const hasBase = $("base[href]").length > 0;
       let internalTargets = 0;
       $("a").each((_, a) => {
         const href = ($(a).attr("href") ?? "").trim(),
@@ -63,7 +145,11 @@ export const internalLinksCheck: CheckDefinition = {
           );
           return;
         }
-        if (/^(mailto:|tel:|javascript:|data:|#)/i.test(href)) return;
+        if (href.startsWith("#")) {
+          if (!hasBase) collectSectionLink(new URL(href, p.url), p);
+          return;
+        }
+        if (/^(mailto:|tel:|javascript:|data:)/i.test(href)) return;
         let u: URL;
         try {
           u = new URL(href, p.url);
@@ -108,6 +194,7 @@ export const internalLinksCheck: CheckDefinition = {
           );
         if (!sameOrigin(u.toString(), crawl.publicBaseUrl)) return;
         internalTargets += 1;
+        if (!hasBase) collectSectionLink(u, p);
         const n = normalizeUrl(u.toString());
         const routeKey =
           crawl.mode === "static" ? normalizeUrlWithoutQuery(u.toString()) : n;
@@ -168,6 +255,29 @@ export const internalLinksCheck: CheckDefinition = {
             { ...pageOptions(p), googleDocs: G },
           ),
         );
+    }
+    for (const [link, { target, section, pages: from }] of sectionLinks) {
+      const ids = idsByPage.get(target)!,
+        name = decoded(section);
+      if (ids.has(section) || ids.has(name)) continue;
+      if (isShell(target)) continue;
+      const [first, ...others] = [...from].sort((a, b) =>
+        a.url < b.url ? -1 : 1,
+      );
+      out.push(
+        finding(
+          "internal-links",
+          "missing-section",
+          "warning",
+          `Link points to a section that does not exist: ${displayUrl(link)}#${name}.`,
+          "Link to an id that exists on the target page, or restore the old id on its heading.",
+          {
+            ...pageOptions(first!),
+            classification: ["local-heuristic"],
+            relatedUrls: [link, ...others.map((page) => page.url)],
+          },
+        ),
+      );
     }
     const entries = new Set(
       config.crawl.entrypoints.map((e) => normalizeUrl(e, crawl.publicBaseUrl)),

@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from "node:fs/promises";
+import { open, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 export async function fileExists(file: string) {
   try {
@@ -13,6 +13,16 @@ export async function readOptional(file: string) {
     return await readFile(file, "utf8");
   } catch {
     return undefined;
+  }
+}
+export async function readFirstBytes(file: string, length: number) {
+  const handle = await open(file, "r");
+  try {
+    const buffer = Buffer.alloc(length);
+    const { bytesRead } = await handle.read(buffer, 0, length, 0);
+    return buffer.subarray(0, bytesRead);
+  } finally {
+    await handle.close();
   }
 }
 export async function walkFiles(root: string) {

@@ -219,7 +219,9 @@ Rules are tied to official areas of [Google Search Central](https://developers.g
 
 Every report summary carries `errorFreeUrlRate`: the share of crawled pages without an unsuppressed error finding, rounded down, next to the `urlsWithErrors` count. It is a counting rule, not a score, and the gate does not read it.
 
-In HTTP mode the crawler follows redirects itself and keeps every hop. `redirects` reports chains, loops, redirects that end in an error, and internal links that point at a redirect. `canonical` reports canonical targets that redirect or fail. `assets` reports same-origin images, scripts, and stylesheets that are missing from the build or answer with an error. These new codes are warnings, so the default gate is unchanged on upgrade.
+In HTTP mode the crawler follows redirects itself and keeps every hop. `redirects` reports chains, loops, redirects that end in an error, and internal links that point at a redirect. `canonical` reports canonical targets that redirect or fail. `assets` reports same-origin images, share images, scripts, and stylesheets that are missing from the build or answer with an error. These new codes are warnings, so the default gate is unchanged on upgrade.
+
+`internalLinks` also reports links to page sections that do not exist, such as `/guide/#install` after the heading was renamed. `openGraph` compares the declared size and type of a share image with the file.
 
 ## Custom checks
 
