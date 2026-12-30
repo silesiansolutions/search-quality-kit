@@ -18,9 +18,9 @@ One missing section of a target URL is one finding. A link in a footer would oth
 
 `og:image` was checked for a production URL, never for existence. The `assets` check now covers it. A file that pages also render keeps its earlier kind, message and page count, so existing baselines keep matching.
 
-The declared size and type are compared with the file header. Only declared values are compared: asking every site to add the properties would be advice, not a defect. Pages with the same declared and real value share one finding, so a wrong type in a template is reported once. Images of many different sizes under one declared size still give one finding per real size.
+The declared size and type are compared with the file header. Only declared values are compared: asking every site to add the properties would be advice, not a defect. Pages with the same declared and real value share one finding, so a wrong type in a template is reported once. Images of many different sizes under one declared size still give one finding per real size. The location is the first page by URL here too, so a new page that sorts earlier makes a baselined finding appear as new.
 
-The size comes from a small parser for PNG, JPEG, GIF and WebP rather than an image dependency. AVIF and SVG are left out: an unknown format gives no finding.
+The size comes from the first bytes of the file: an HTTP crawl stops reading as soon as they hold it. It is read by a small parser for PNG, JPEG, GIF and WebP rather than an image dependency. AVIF and SVG are left out: an unknown format gives no finding.
 
 ## Severity and schemas
 

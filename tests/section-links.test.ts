@@ -150,6 +150,16 @@ describe("links to page sections", () => {
     expect(findings).toEqual([]);
   });
 
+  it("lists a page crawled under two addresses once", async () => {
+    const findings = await missing([
+      page("/a/", '<a href="#gone">x</a>', "/d/a.html"),
+      page("/a/", '<a href="#gone">x</a>', "/d/a.html"),
+    ]);
+    expect(findings.map((f) => [f.url, f.relatedUrls])).toEqual([
+      ["https://example.com/a/", ["https://example.com/a#gone"]],
+    ]);
+  });
+
   it("follows redirects and ignores failed pages over HTTP", async () => {
     const body = (inner: string) =>
       `<html lang="en"><body>${inner}${TEXT}</body></html>`;
@@ -157,7 +167,7 @@ describe("links to page sections", () => {
       "/": () =>
         new Response(
           body(
-            '<a href="/old#kept">1</a><a href="/old#lost">2</a><a href="/404#x">3</a>',
+            '<a href="/old#kept">1</a><a href="/old#lost">2</a><a href="/removed#x">3</a>',
           ),
           { headers: { "content-type": "text/html" } },
         ),
@@ -165,6 +175,11 @@ describe("links to page sections", () => {
         new Response("", { status: 301, headers: { location: "/new" } }),
       "/new": () =>
         new Response(body('<h2 id="kept">K</h2>'), {
+          headers: { "content-type": "text/html" },
+        }),
+      "/removed": () =>
+        new Response(body(""), {
+          status: 404,
           headers: { "content-type": "text/html" },
         }),
     };

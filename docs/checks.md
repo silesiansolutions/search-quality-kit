@@ -119,7 +119,6 @@ Checks crawlable `href` values, malformed/empty links, local host leaks, known 4
 
 - `internal-links.https-to-http` (warning): an HTTPS page links to the `http:` form of an internal URL.
 - `internal-links.no-outgoing-links` (info): a page that answered 200 has no same-origin link, so crawling stops there.
-
 - `internal-links.missing-section` (warning, `local-heuristic`): a link such as `/guide/#install` names a section the target page does not have. A link from another page then opens the top of the target, and a same-page link does nothing. Both are checked.
 
 A section exists when an element has that `id`, or an `<a>` has that `name`. Each missing section is reported once per target URL (over HTTP, `/b` and `/b?ref=nav` are two targets), with the first linking page as the location and the link and the other pages in `relatedUrls`. Nothing is reported for `#top`, text fragments, fragments that scripts read (`#/`, `#!` or any with `=`), links on pages with `<base href>`, targets outside the crawl or on another origin, and targets with less visible text than `rules.renderedHtml.minTextLength`, which may be app shells. An `id` that a script adds in the browser is not visible to the kit; a reviewed suppression can cover it, but it matches by route and so hides every `missing-section` finding that involves that route.

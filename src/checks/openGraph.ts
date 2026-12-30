@@ -52,13 +52,14 @@ const canonicalType = (type: string) =>
 
 export const openGraphCheck: CheckDefinition = {
   name: "openGraph",
-  description: "Checks core Open Graph metadata and canonical consistency.",
+  description:
+    "Checks core Open Graph metadata, canonical consistency, and the declared size and type of share images.",
   run({ crawl, config }) {
     const out = [];
     const realImage = realImages(crawl);
     const mismatches = new Map<
       string,
-      { code: string; images: Set<string>; pages: Set<PageArtifact> }
+      { code: string; images: Set<string>; pages: Map<string, PageArtifact> }
     >();
     for (const p of crawl.pages) {
       const $ = loadHtml(p.html),
@@ -165,10 +166,10 @@ export const openGraphCheck: CheckDefinition = {
           const entry = mismatches.get(message) ?? {
             code,
             images: new Set<string>(),
-            pages: new Set<PageArtifact>(),
+            pages: new Map<string, PageArtifact>(),
           };
           entry.images.add(declared.url);
-          entry.pages.add(p);
+          entry.pages.set(p.url, p);
           mismatches.set(message, entry);
         };
         // A host may convert /card.png?w=1200; the built file is the original.
@@ -192,7 +193,7 @@ export const openGraphCheck: CheckDefinition = {
     }
     // One template error usually repeats on every page, so it is one finding.
     for (const [message, { code, images, pages }] of mismatches) {
-      const [first, ...others] = [...pages].sort((a, b) =>
+      const [first, ...others] = [...pages.values()].sort((a, b) =>
         a.url < b.url ? -1 : 1,
       );
       out.push(

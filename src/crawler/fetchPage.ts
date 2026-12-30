@@ -1,5 +1,5 @@
 import type { SearchQualityConfig } from "../config/schema.js";
-import { IMAGE_HEADER_BYTES } from "../utils/imageInfo.js";
+import { IMAGE_HEADER_BYTES, imageInfo } from "../utils/imageInfo.js";
 import type { FetchFailure, RedirectHop } from "./types.js";
 
 export interface FetchTextResult {
@@ -80,6 +80,7 @@ async function readHeader(body: Response["body"]) {
       if (done) break;
       chunks.push(value);
       length += value.byteLength;
+      if (imageInfo(Buffer.concat(chunks))) break;
     }
   } catch {
     // The status is already known; a cut or slow body only leaves less to read.

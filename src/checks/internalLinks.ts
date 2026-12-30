@@ -80,7 +80,11 @@ export const internalLinksCheck: CheckDefinition = {
     const idsByPage = new Map<PageArtifact, Set<string>>();
     const sectionLinks = new Map<
       string,
-      { target: PageArtifact; section: string; pages: Set<PageArtifact> }
+      {
+        target: PageArtifact;
+        section: string;
+        pages: Map<string, PageArtifact>;
+      }
     >();
     const shells = new Map<PageArtifact, boolean>();
     // An app shell may add its ids in the browser, which this kit never runs.
@@ -112,9 +116,9 @@ export const internalLinksCheck: CheckDefinition = {
       const entry = sectionLinks.get(link) ?? {
         target,
         section,
-        pages: new Set<PageArtifact>(),
+        pages: new Map<string, PageArtifact>(),
       };
-      entry.pages.add(from);
+      entry.pages.set(from.url, from);
       sectionLinks.set(link, entry);
     };
     for (const p of crawl.pages) {
@@ -261,7 +265,7 @@ export const internalLinksCheck: CheckDefinition = {
         name = decoded(section);
       if (ids.has(section) || ids.has(name)) continue;
       if (isShell(target)) continue;
-      const [first, ...others] = [...from].sort((a, b) =>
+      const [first, ...others] = [...from.values()].sort((a, b) =>
         a.url < b.url ? -1 : 1,
       );
       out.push(

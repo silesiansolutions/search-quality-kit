@@ -7,7 +7,7 @@ All notable changes to this project are documented here.
 - Add `internal-links.missing-section`: a link names a section (`/guide/#install`, `#install`) that the target page does not have. Each missing section of a target URL is one finding that lists the linking pages. Targets that look like app shells are skipped, because their ids may come from JavaScript.
 - Check that same-origin share images (`og:image`, `twitter:image`) exist. A static build reports `assets.missing-static-asset`, an HTTP crawl reports the new `assets.broken-share-image`. HTTP crawls request share images after page resources, within `crawl.maxResources`. A site near that limit may now get `assets.request-limit`.
 - Add `open-graph.image-size-mismatch` and `open-graph.image-type-mismatch`: the declared `og:image:width`, `og:image:height` or `og:image:type` differs from the PNG, JPEG, GIF or WebP file. Pages that omit these properties get no finding.
-- Every new code is `warning`, so the default `ci.failOn: ["error"]` gate is unchanged. A project that runs `--fail-on-new` against an older baseline sees existing problems of these kinds as new once. Existing messages, the config, and the contract and report schemas are unchanged.
+- Every new code is `warning`, so the default `ci.failOn: ["error"]` gate is unchanged. A project that runs `--fail-on-new` against an older baseline sees existing problems of these kinds as new until the baseline is refreshed. Existing messages, the config, and the contract and report schemas are unchanged.
 
 ## [0.14.1] - 2026-10-29
 

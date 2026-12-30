@@ -310,6 +310,16 @@ describe("share image edge cases", () => {
     ]);
   });
 
+  it("accepts swapped sides only for a JPEG", async () => {
+    const findings = await auditBuild({
+      "index.html": html(
+        og("https://example.com/card.png", { width: 1200, height: 630 }),
+      ),
+      "card.png": png(630, 1200),
+    });
+    expect(findings.map((f) => f.code)).toEqual(["image-size-mismatch"]);
+  });
+
   it("compares cache-busted files but not files resized by the host", async () => {
     const size = { width: 600, height: 315, type: "image/apng" };
     const findings = await auditBuild({
@@ -327,6 +337,64 @@ describe("share image edge cases", () => {
 });
 
 describe("share images over HTTP", () => {
+  it("does not request an image on another host", async () => {
+    const { calls, findings } = await auditSite({
+      "/": html(og("https://cdn.example.net/x.png", { width: 5 })),
+    });
+    expect(findings).toEqual([]);
+    expect(calls).not.toContain("/x.png");
+  });
+
+  it("stops reading once the size is known", async () => {
+    let chunks = 0;
+    vi.stubGlobal("fetch", async (input: string) =>
+      new URL(input).pathname === "/card.png"
+        ? new Response(
+            new ReadableStream({
+              pull(controller) {
+                chunks += 1;
+                controller.enqueue(
+                  chunks === 1 ? png(1200, 630) : Buffer.alloc(1024),
+                );
+              },
+            }),
+          )
+        : new Response(html(og("https://example.com/card.png", { width: 5 })), {
+            headers: { "content-type": "text/html" },
+          }),
+    );
+    const config = parse("http");
+    const { resources } = await crawlHttp("https://example.com", config);
+    expect(resources?.[0]?.image?.width).toBe(1200);
+    expect(chunks).toBeLessThan(5);
+  });
+
+  it("lists a page reached through a redirect once", async () => {
+    vi.stubGlobal("fetch", async (input: string) => {
+      const { pathname } = new URL(input);
+      if (pathname === "/card.png")
+        return new Response(new Uint8Array(png(1200, 630)));
+      if (pathname === "/home")
+        return new Response("", { status: 301, headers: { location: "/" } });
+      if (pathname !== "/") return new Response("", { status: 404 });
+      return new Response(
+        html(
+          og("https://example.com/card.png", { width: 5 }),
+          '<a href="/home">Home</a>',
+        ),
+        { headers: { "content-type": "text/html" } },
+      );
+    });
+    const config = parse("http");
+    const findings = await audit(
+      await crawlHttp("https://example.com", config),
+      config,
+    );
+    expect(findings.map((f) => [f.code, f.relatedUrls])).toEqual([
+      ["image-size-mismatch", ["https://example.com/card.png"]],
+    ]);
+  });
+
   it("keeps the kind and page count of a broken image the pages render", async () => {
     const { findings } = await auditSite({
       "/": html(
