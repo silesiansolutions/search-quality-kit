@@ -6,7 +6,7 @@ import { assetsCheck } from "../src/checks/assets.js";
 import { openGraphCheck } from "../src/checks/openGraph.js";
 import { configSchema } from "../src/config/schema.js";
 import { crawlHttp, crawlStatic } from "../src/crawler/crawlSite.js";
-import { shareImages } from "../src/crawler/shareImages.js";
+import { detailsBeforeImage, shareImages } from "../src/crawler/shareImages.js";
 import type { CrawlResult } from "../src/crawler/types.js";
 import { loadHtml } from "../src/utils/html.js";
 import { imageInfo } from "../src/utils/imageInfo.js";
@@ -197,7 +197,60 @@ describe("shareImages", () => {
   });
 });
 
+describe("detailsBeforeImage", () => {
+  const detail = (name: string, content = "1") =>
+    `<meta property="og:image:${name}" content="${content}">`;
+  const image = (name: string) => og(`https://example.com/${name}.png`);
+  const a = image("a");
+
+  it.each([
+    ["size before the image", detail("width") + detail("height") + a, 2],
+    ["type after the image", detail("width") + a + detail("type"), 1],
+    [
+      "size only on a second image",
+      detail("width") + a + image("b") + detail("width"),
+      1,
+    ],
+    ["og:image:url as the image", detail("width") + detail("url", "/a.png"), 1],
+    ["details after the image", a + detail("width"), 0],
+    ["size declared again", detail("width") + a + detail("width"), 0],
+    [
+      "size declared again after a repeated address",
+      detail("width") + a + a + detail("width"),
+      0,
+    ],
+    ["empty size", detail("width", "") + a, 0],
+    ["empty image", detail("width") + og(""), 0],
+    ["no image", detail("width"), 0],
+    ["alt text", detail("alt") + a, 0],
+  ])("%s", (_, head, count) => {
+    expect(detailsBeforeImage(loadHtml(html(head)))).toHaveLength(count);
+  });
+});
+
 describe("share images in a static build", () => {
+  it("reports a size placed before the image, once for all pages", async () => {
+    const head =
+      '<meta property="og:image:width" content="1200">' +
+      '<meta property="og:image:height" content="630">' +
+      og("https://example.com/card.png", { type: "image/png" });
+    const findings = await auditBuild({
+      "index.html": html(head),
+      "a/index.html": html(head),
+      "card.png": png(500, 500),
+    });
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({
+      code: "image-property-order",
+      severity: "warning",
+      message:
+        "Declared before og:image, so parsers can ignore it: og:image:height, og:image:width.",
+      suggestion: "Put og:image first, then the properties that describe it.",
+      url: "https://example.com/",
+      relatedUrls: ["https://example.com/a/"],
+    });
+  });
+
   it("reports a share image that is absent, once for all pages", async () => {
     const head = og("https://example.com/none.png?v=2");
     const findings = await auditBuild({
