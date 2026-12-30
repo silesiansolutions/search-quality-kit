@@ -43,26 +43,14 @@ const metaTags = ($: CheerioAPI) =>
 const isRoot = (name: string) => name === "og:image" || name === "og:image:url";
 
 /**
- * Size and type properties placed before the first `og:image`, which that image
- * does not declare again. Parsers read them only after the image they describe.
+ * Size and type properties placed before the first `og:image`. Parsers read
+ * them only after the image they describe.
  */
 export function detailsBeforeImage($: CheerioAPI): string[] {
-  const tags = metaTags($);
+  const tags = metaTags($).filter(({ content }) => content);
   const first = tags.findIndex(({ name }) => isRoot(name));
-  if (first === -1 || !tags[first]!.content) return [];
-  const names = (list: typeof tags) =>
-    new Set(
-      list
-        .filter(({ name, content }) => content && isDetail(name))
-        .map(({ name }) => name),
-    );
-  const after = tags.slice(first + 1);
-  const next = after.findIndex(
-    ({ name, content }) =>
-      name === "og:image" && content !== tags[first]!.content,
-  );
-  const own = names(next === -1 ? after : after.slice(0, next));
-  return [...names(tags.slice(0, first))].filter((name) => !own.has(name));
+  const names = tags.slice(0, Math.max(first, 0)).map(({ name }) => name);
+  return [...new Set(names.filter(isDetail))].sort();
 }
 
 /**

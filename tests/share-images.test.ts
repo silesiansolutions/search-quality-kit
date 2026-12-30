@@ -206,21 +206,13 @@ describe("detailsBeforeImage", () => {
   it.each([
     ["size before the image", detail("width") + detail("height") + a, 2],
     ["type after the image", detail("width") + a + detail("type"), 1],
-    [
-      "size only on a second image",
-      detail("width") + a + image("b") + detail("width"),
-      1,
-    ],
+    ["size on both sides", detail("width") + a + detail("width"), 1],
+    ["size given twice", detail("width") + detail("width", "2") + a, 1],
+    ["empty image first", detail("width") + og("") + a, 1],
     ["og:image:url as the image", detail("width") + detail("url", "/a.png"), 1],
-    ["details after the image", a + detail("width"), 0],
-    ["size declared again", detail("width") + a + detail("width"), 0],
-    [
-      "size declared again after a repeated address",
-      detail("width") + a + a + detail("width"),
-      0,
-    ],
+    ["details after the image", a + detail("width") + image("b"), 0],
     ["empty size", detail("width", "") + a, 0],
-    ["empty image", detail("width") + og(""), 0],
+    ["only an empty image", detail("width") + og(""), 0],
     ["no image", detail("width"), 0],
     ["alt text", detail("alt") + a, 0],
   ])("%s", (_, head, count) => {

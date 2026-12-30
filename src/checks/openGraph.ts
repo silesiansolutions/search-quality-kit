@@ -192,7 +192,7 @@ export const openGraphCheck: CheckDefinition = {
         report(
           p,
           "image-property-order",
-          `Declared before og:image, so parsers can ignore it: ${misplaced.sort().join(", ")}.`,
+          `Declared before og:image, so parsers can ignore it: ${misplaced.join(", ")}.`,
           "Put og:image first, then the properties that describe it.",
         );
       for (const declared of shareImages($, p.url)) {

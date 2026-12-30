@@ -108,9 +108,11 @@ Checks `og:title`, `og:description`, `og:url`, `og:type`, optional `og:image`, p
 
 - `open-graph.image-size-mismatch` (warning): `og:image:width` or `og:image:height` differs from the file. A JPEG whose sides are swapped is accepted, because EXIF orientation can rotate it.
 - `open-graph.image-type-mismatch` (warning): `og:image:type` differs from what the file contains, for example a JPEG saved as `.png`.
-- `open-graph.image-property-order` (warning): `og:image:width`, `og:image:height` or `og:image:type` stands before the first `og:image` and is not declared again after it. The [Open Graph protocol](https://ogp.me/#structured) puts these properties after the image they describe, so parsers can ignore them, and the two checks above cannot compare them.
+- `open-graph.image-property-order` (warning): `og:image:width`, `og:image:height` or `og:image:type` stands before the first `og:image`. The [Open Graph protocol](https://ogp.me/#structured) puts these properties after the image they describe, so parsers can ignore them, and the two checks above cannot compare them.
 
 The two mismatch codes read the first bytes of same-origin PNG, JPEG, GIF and WebP files, and only when a page declares one of these properties. Missing properties are not reported. Pages with the same declared and real value share one finding; `relatedUrls` lists the images, then the other pages. In HTTP mode the bytes come from the `assets` requests, so `checks.assets: false` turns these two codes off, and images past `crawl.maxResources` are not compared. Properties are read in document order and describe the `og:image` before them. A static build skips URLs with a resize or format parameter such as `?w=1200` or `?fm=webp`. A reviewed suppression matches by route, so one for a single page hides the shared finding for all its pages.
+
+`image-property-order` needs no image file. Pages with the same misplaced properties share one finding, and `relatedUrls` lists the other pages. A suppression for one of its routes hides it for all of them.
 
 ## internal-links
 
