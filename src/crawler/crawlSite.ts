@@ -1,12 +1,24 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { SearchQualityConfig } from "../config/schema.js";
-import { fileExists, readOptional, walkFiles } from "../utils/files.js";
+import {
+  fileExists,
+  readFirstBytes,
+  readOptional,
+  walkFiles,
+} from "../utils/files.js";
 import { isHtmlRedirect, loadHtml } from "../utils/html.js";
-import { normalizeUrl, pathAllowed, sameOrigin } from "../utils/urls.js";
+import { IMAGE_HEADER_BYTES, imageInfo } from "../utils/imageInfo.js";
+import {
+  normalizeUrl,
+  normalizeUrlWithoutQuery,
+  pathAllowed,
+  sameOrigin,
+} from "../utils/urls.js";
 import { discoverLinks } from "./discoverUrls.js";
-import { fetchStatus, fetchText } from "./fetchPage.js";
+import { fetchHeader, fetchStatus, fetchText } from "./fetchPage.js";
 import { pageResources } from "./resources.js";
+import { declaresDetails, shareImages } from "./shareImages.js";
 import { parseSitemap } from "./sitemaps.js";
 import type {
   AssetArtifact,
@@ -212,6 +224,7 @@ export async function crawlStatic(
       file: page.file,
       bytes: page.bytes,
     });
+  if (config.checks.openGraph) await readShareImageFiles(pages, base, assets);
   const sitemapUrl = sitemapFile
     ? fileUrl(sitemapFile, dist, base)
     : new URL("/sitemap.xml", base).toString();
@@ -286,6 +299,40 @@ async function artifact(
   };
 }
 
+/** Same-origin share images, with the pages that offer them. */
+function collectShareImages(pages: PageArtifact[], base: string) {
+  const found = new Map<string, { pages: Set<string>; described: boolean }>();
+  for (const page of pages) {
+    if (page.status < 200 || page.status >= 300) continue;
+    for (const image of shareImages(loadHtml(page.html), page.url)) {
+      if (!sameOrigin(image.url, base)) continue;
+      const entry = found.get(image.url) ?? {
+        pages: new Set<string>(),
+        described: false,
+      };
+      entry.pages.add(page.url);
+      entry.described ||= declaresDetails(image);
+      found.set(image.url, entry);
+    }
+  }
+  return found;
+}
+
+async function readShareImageFiles(
+  pages: PageArtifact[],
+  base: string,
+  assets: Map<string, AssetArtifact>,
+) {
+  for (const [url, { described }] of collectShareImages(pages, base)) {
+    const asset = assets.get(normalizeUrlWithoutQuery(url));
+    if (!described || !asset?.file || asset.image) continue;
+    const image = imageInfo(
+      await readFirstBytes(asset.file, IMAGE_HEADER_BYTES),
+    );
+    if (image) asset.image = image;
+  }
+}
+
 async function requestResources(
   pages: PageArtifact[],
   target: URL,
@@ -305,6 +352,12 @@ async function requestResources(
       wanted.set(resource.url, entry);
     }
   }
+  // Share images come last, so they never push a page resource out of the
+  // request budget, and a file the page also renders keeps its own kind.
+  const share = collectShareImages(pages, base);
+  for (const [url, entry] of share)
+    if (!wanted.has(url))
+      wanted.set(url, { kind: "share-image", pages: entry.pages });
   const resources: ResourceArtifact[] = [];
   let truncated = false;
   for (const [url, entry] of wanted) {
@@ -313,16 +366,22 @@ async function requestResources(
       break;
     }
     const publicUrl = new URL(url);
-    const f = await fetchStatus(
+    const request =
+      config.checks.openGraph && share.get(url)?.described
+        ? fetchHeader
+        : fetchStatus;
+    const f = await request(
       new URL(`${publicUrl.pathname}${publicUrl.search}`, target).toString(),
       config,
     );
+    const image = f.header && imageInfo(f.header);
     resources.push({
       url,
       kind: entry.kind,
       status: f.status,
       ...(f.failure ? { failure: f.failure } : {}),
       referencedBy: [...entry.pages].sort(),
+      ...(image ? { image } : {}),
     });
   }
   return { resources, truncated };

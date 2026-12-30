@@ -106,6 +106,11 @@ Classification: `cross-channel-metadata`, `local-heuristic`; Open Graph is not a
 
 Checks `og:title`, `og:description`, `og:url`, `og:type`, optional `og:image`, production URLs, agreement between `og:url` and canonical, and only obvious semantic conflicts with title/H1/meta description. Exact wording and common brand suffixes may differ. Open Graph itself is not a Google Search requirement; it is included as a cross-channel metadata regression check.
 
+- `open-graph.image-size-mismatch` (warning): `og:image:width` or `og:image:height` differs from the file. A JPEG whose sides are swapped is accepted, because EXIF orientation can rotate it.
+- `open-graph.image-type-mismatch` (warning): `og:image:type` differs from what the file contains, for example a JPEG saved as `.png`.
+
+Both read the first bytes of same-origin PNG, JPEG, GIF and WebP files, and only when a page declares one of these properties. Missing properties are not reported. Pages with the same declared and real value share one finding; `relatedUrls` lists the images, then the other pages. In HTTP mode the bytes come from the `assets` requests, so `checks.assets: false` turns these two codes off, and images past `crawl.maxResources` are not compared. Properties are read in document order and describe the `og:image` before them. A static build skips URLs with a resize or format parameter such as `?w=1200` or `?fm=webp`. A reviewed suppression matches by route, so one for a single page hides the shared finding for all its pages.
+
 ## internal-links
 
 Classification: `google-recommendation`, `local-heuristic`.
@@ -114,6 +119,9 @@ Checks crawlable `href` values, malformed/empty links, local host leaks, known 4
 
 - `internal-links.https-to-http` (warning): an HTTPS page links to the `http:` form of an internal URL.
 - `internal-links.no-outgoing-links` (info): a page that answered 200 has no same-origin link, so crawling stops there.
+- `internal-links.missing-section` (warning, `local-heuristic`): a link such as `/guide/#install` names a section the target page does not have. A link from another page then opens the top of the target, and a same-page link does nothing. Both are checked.
+
+A section exists when an element has that `id`, or an `<a>` has that `name`. Each missing section is reported once per target URL (over HTTP, `/b` and `/b?ref=nav` are two targets), with the first linking page as the location and the link and the other pages in `relatedUrls`. Nothing is reported for `#top`, text fragments, fragments that scripts read (`#/`, `#!` or any with `=`), links on pages with `<base href>`, targets outside the crawl or on another origin, and targets with less visible text than `rules.renderedHtml.minTextLength`, which may be app shells. An `id` that a script adds in the browser is not visible to the kit; a reviewed suppression can cover it, but it matches by route and so hides every `missing-section` finding that involves that route.
 
 ## rendered-html
 
@@ -198,13 +206,14 @@ The crawler follows redirects itself, up to `crawl.maxRedirects` hops (default 1
 
 Classification: `local-heuristic`.
 
-Checks same-origin images (`src`, `srcset`, `<picture>` sources), scripts and stylesheets referenced by crawled pages. Each resource is reported once, with the first referencing page as the location and the others in `relatedUrls`. Third-party resources are not checked. All codes are warnings or info.
+Checks same-origin images (`src`, `srcset`, `<picture>` sources), scripts, stylesheets and share images (`og:image`, `twitter:image`) referenced by crawled pages. Each resource is reported once, with the first referencing page as the location and the others in `relatedUrls`. Third-party resources are not checked. All codes are warnings or info.
 
-- `assets.missing-static-asset` (static mode): the referenced file is absent from the build output. The query string is ignored for the lookup.
+- `assets.missing-static-asset` (static mode): the referenced file is absent from the build output. The query string is ignored for the lookup. A share image URL without a file extension is skipped, because it is likely an image endpoint.
 - `assets.broken-image`, `assets.broken-script`, `assets.broken-stylesheet` (HTTP mode): the resource answers with a 4xx or 5xx status or does not respond.
+- `assets.broken-share-image` (HTTP mode): the same for an image that only link previews use. A file that any page also renders is reported as `broken-image`, and pages that only offer it as a share image are not listed. A server that answers 200 with an HTML page for a missing image is not detected.
 - `assets.request-limit` (info, HTTP mode): resource requests stopped at `crawl.maxResources`, so the remaining resources were not checked.
 
-HTTP mode makes one request per unique resource, bounded by `crawl.maxResources` (default 500). Setting `checks.assets: false` skips these requests entirely.
+HTTP mode makes one request per unique resource, bounded by `crawl.maxResources` (default 500). Share images are requested last. Setting `checks.assets: false` skips these requests entirely.
 
 ## duplicates
 

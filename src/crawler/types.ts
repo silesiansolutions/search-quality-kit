@@ -1,3 +1,5 @@
+import type { ImageInfo } from "../utils/imageInfo.js";
+
 export type FetchFailure =
   | "timeout"
   | "dns"
@@ -44,8 +46,10 @@ export interface AssetArtifact {
   url: string;
   file?: string;
   bytes?: number;
+  /** Real size and type, read when a page declares them for a share image. */
+  image?: ImageInfo;
 }
-export type ResourceKind = "image" | "script" | "stylesheet";
+export type ResourceKind = "image" | "script" | "stylesheet" | "share-image";
 export interface ResourceArtifact {
   url: string;
   kind: ResourceKind;
@@ -53,6 +57,8 @@ export interface ResourceArtifact {
   failure?: FetchFailure;
   /** Public URLs of the pages that reference the resource. */
   referencedBy: string[];
+  /** Real size and type, read when a page declares them for a share image. */
+  image?: ImageInfo;
 }
 export interface CrawlResult {
   mode: "static" | "http";

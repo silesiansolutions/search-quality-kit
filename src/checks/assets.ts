@@ -1,5 +1,7 @@
 import { pageResources } from "../crawler/resources.js";
+import { shareImages } from "../crawler/shareImages.js";
 import type { ResourceKind } from "../crawler/types.js";
+import { loadHtml } from "../utils/html.js";
 import { normalizeUrlWithoutQuery, sameOrigin } from "../utils/urls.js";
 import type { CheckDefinition } from "./types.js";
 import { finding } from "./types.js";
@@ -8,7 +10,11 @@ const BROKEN_CODE: Record<ResourceKind, string> = {
   image: "broken-image",
   script: "broken-script",
   stylesheet: "broken-stylesheet",
+  "share-image": "broken-share-image",
 };
+
+const label = (kind: ResourceKind) =>
+  kind === "share-image" ? "share image" : kind;
 
 function pageList(pages: string[]) {
   return pages.length === 1 ? "1 page" : `${pages.length} pages`;
@@ -17,7 +23,7 @@ function pageList(pages: string[]) {
 export const assetsCheck: CheckDefinition = {
   name: "assets",
   description:
-    "Checks that same-origin images, scripts, and stylesheets exist in the build (static) or answer with a success status (HTTP).",
+    "Checks that same-origin images, share images, scripts, and stylesheets exist in the build (static) or answer with a success status (HTTP).",
   run({ crawl, config }) {
     const out = [];
     if (crawl.mode === "static") {
@@ -25,20 +31,29 @@ export const assetsCheck: CheckDefinition = {
         string,
         { kind: ResourceKind; pages: string[] }
       >();
-      for (const p of crawl.pages)
-        for (const resource of pageResources(p.html, p.url)) {
-          if (!sameOrigin(resource.url, crawl.publicBaseUrl)) continue;
-          let key: string;
-          try {
-            key = normalizeUrlWithoutQuery(resource.url);
-          } catch {
-            continue;
-          }
-          if (crawl.assets.has(key)) continue;
-          const entry = missing.get(key) ?? { kind: resource.kind, pages: [] };
-          if (!entry.pages.includes(p.url)) entry.pages.push(p.url);
-          missing.set(key, entry);
+      const collect = (kind: ResourceKind, rawUrl: string, page: string) => {
+        if (!sameOrigin(rawUrl, crawl.publicBaseUrl)) return;
+        let key: string;
+        try {
+          key = normalizeUrlWithoutQuery(rawUrl);
+        } catch {
+          return;
         }
+        if (crawl.assets.has(key)) return;
+        const entry = missing.get(key) ?? { kind, pages: [] };
+        // A file the pages also render keeps its finding as it was.
+        if (kind === "share-image" && entry.kind !== kind) return;
+        if (!entry.pages.includes(page)) entry.pages.push(page);
+        missing.set(key, entry);
+      };
+      for (const p of crawl.pages)
+        for (const resource of pageResources(p.html, p.url))
+          collect(resource.kind, resource.url, p.url);
+      for (const p of crawl.pages)
+        for (const image of shareImages(loadHtml(p.html), p.url))
+          // Without an extension it is likely an endpoint, not a built file.
+          if (/\.\w+$/.test(new URL(image.url).pathname))
+            collect("share-image", image.url, p.url);
       for (const [url, entry] of missing) {
         const pages = [...entry.pages].sort();
         out.push(
@@ -46,7 +61,7 @@ export const assetsCheck: CheckDefinition = {
             "assets",
             "missing-static-asset",
             "warning",
-            `Referenced ${entry.kind} is absent from the build output: ${new URL(url).pathname} (${pageList(pages)}).`,
+            `Referenced ${label(entry.kind)} is absent from the build output: ${new URL(url).pathname} (${pageList(pages)}).`,
             "Emit the file in the build, or fix the reference.",
             { url: pages[0]!, relatedUrls: [url, ...pages.slice(1)] },
           ),
@@ -63,8 +78,8 @@ export const assetsCheck: CheckDefinition = {
           BROKEN_CODE[resource.kind],
           "warning",
           resource.status
-            ? `Referenced ${resource.kind} returns HTTP ${resource.status}: ${resource.url} (${pageList(pages)}).`
-            : `Referenced ${resource.kind} did not respond (${resource.failure ?? "network"}): ${resource.url} (${pageList(pages)}).`,
+            ? `Referenced ${label(resource.kind)} returns HTTP ${resource.status}: ${resource.url} (${pageList(pages)}).`
+            : `Referenced ${label(resource.kind)} did not respond (${resource.failure ?? "network"}): ${resource.url} (${pageList(pages)}).`,
           "Publish the resource, or fix the reference.",
           {
             ...(pages[0] ? { url: pages[0] } : {}),

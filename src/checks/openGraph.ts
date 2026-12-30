@@ -1,3 +1,6 @@
+import { shareImages, type ShareImage } from "../crawler/shareImages.js";
+import type { CrawlResult, PageArtifact } from "../crawler/types.js";
+import type { ImageInfo } from "../utils/imageInfo.js";
 import {
   loadHtml,
   metaContent,
@@ -8,14 +11,56 @@ import {
   obviousDescriptionConflict,
   obviousTextConflict,
 } from "../utils/consistency.js";
-import { isHttpUrl, isLocalOrStaging, normalizeUrl } from "../utils/urls.js";
+import {
+  isHttpUrl,
+  isLocalOrStaging,
+  normalizeUrl,
+  normalizeUrlWithoutQuery,
+} from "../utils/urls.js";
 import type { CheckDefinition } from "./types.js";
 import { finding, pageOptions } from "./types.js";
+
+function realImages(crawl: CrawlResult) {
+  if (crawl.mode === "static")
+    return (url: string) =>
+      crawl.assets.get(normalizeUrlWithoutQuery(url))?.image;
+  const byUrl = new Map(crawl.resources?.map((r) => [r.url, r.image]));
+  return (url: string) => byUrl.get(url);
+}
+
+const declaredPixels = (value?: string) =>
+  value && /^\d+$/.test(value) ? Number(value) : undefined;
+
+function sizeMismatch(declared: ShareImage, real: ImageInfo) {
+  const width = declaredPixels(declared.width),
+    height = declaredPixels(declared.height),
+    fits = (w: number, h: number) =>
+      (width === undefined || width === w) &&
+      (height === undefined || height === h);
+  if (fits(real.width, real.height)) return undefined;
+  // EXIF orientation can swap the sides of a JPEG.
+  if (real.type === "image/jpeg" && fits(real.height, real.width))
+    return undefined;
+  return `${width ?? "?"}x${height ?? "?"}`;
+}
+
+const canonicalType = (type: string) =>
+  type
+    .toLowerCase()
+    .replace(/^image\/jpg$/, "image/jpeg")
+    .replace(/^image\/apng$/, "image/png");
+
 export const openGraphCheck: CheckDefinition = {
   name: "openGraph",
-  description: "Checks core Open Graph metadata and canonical consistency.",
+  description:
+    "Checks core Open Graph metadata, canonical consistency, and the declared size and type of share images.",
   run({ crawl, config }) {
     const out = [];
+    const realImage = realImages(crawl);
+    const mismatches = new Map<
+      string,
+      { code: string; images: Set<string>; pages: Map<string, PageArtifact> }
+    >();
     for (const p of crawl.pages) {
       const $ = loadHtml(p.html),
         o = pageOptions(p);
@@ -114,6 +159,56 @@ export const openGraphCheck: CheckDefinition = {
             o,
           ),
         );
+      for (const declared of shareImages($, p.url)) {
+        const real = realImage(declared.url);
+        if (!real) continue;
+        const report = (code: string, message: string) => {
+          const entry = mismatches.get(message) ?? {
+            code,
+            images: new Set<string>(),
+            pages: new Map<string, PageArtifact>(),
+          };
+          entry.images.add(declared.url);
+          entry.pages.set(p.url, p);
+          mismatches.set(message, entry);
+        };
+        // A host may convert /card.png?w=1200; the built file is the original.
+        if (
+          crawl.mode === "static" &&
+          /[?&](w|h|width|height|size|resize|fm|format)=/i.test(declared.url)
+        )
+          continue;
+        const size = sizeMismatch(declared, real);
+        if (size)
+          report(
+            "image-size-mismatch",
+            `og:image is declared as ${size}, but the file is ${real.width}x${real.height}.`,
+          );
+        if (declared.type && canonicalType(declared.type) !== real.type)
+          report(
+            "image-type-mismatch",
+            `og:image:type is '${declared.type}', but the file is ${real.type}.`,
+          );
+      }
+    }
+    // One template error usually repeats on every page, so it is one finding.
+    for (const [message, { code, images, pages }] of mismatches) {
+      const [first, ...others] = [...pages.values()].sort((a, b) =>
+        a.url < b.url ? -1 : 1,
+      );
+      out.push(
+        finding(
+          "open-graph",
+          code,
+          "warning",
+          message,
+          "Generate og:image:width, og:image:height and og:image:type from the published file.",
+          {
+            ...pageOptions(first!),
+            relatedUrls: [...images, ...others.map((page) => page.url)],
+          },
+        ),
+      );
     }
     return out;
   },
