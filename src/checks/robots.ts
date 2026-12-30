@@ -219,7 +219,9 @@ function aiAccessFindings(
     const category = aiCrawlerCategories[token]?.category ?? "other";
     const roster = aiRoster[token];
     const operator =
-      roster && !/^unclear/i.test(roster.operator) ? roster.operator : "";
+      roster && !/^unclear/i.test(roster.operator)
+        ? roster.operator.replace(/\.$/, "")
+        : "";
     const operatorNote = operator
       ? `${token} is operated by ${operator}. `
       : "";

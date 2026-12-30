@@ -6,7 +6,7 @@ The published package includes data from the projects below.
 
 - Source: https://github.com/ai-robots-txt/ai.robots.txt
 - Used in: `src/data/aiRobotsRoster.ts` (bundled in `dist`)
-- Commit: `9ad8a47e23f7689ec3ea2423a47569d0bb91bdaf`
+- Commit: `27eea73c832aafed8d6951b9c0b8c6d95609480e`
 - License: MIT
 
 ```text

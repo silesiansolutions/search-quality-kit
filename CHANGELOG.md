@@ -2,12 +2,16 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.15.0] - 2026-12-30
 
 - Add `internal-links.missing-section`: a link names a section (`/guide/#install`, `#install`) that the target page does not have. Each missing section of a target URL is one finding that lists the linking pages. Targets that look like app shells are skipped, because their ids may come from JavaScript.
 - Check that same-origin share images (`og:image`, `twitter:image`) exist. A static build reports `assets.missing-static-asset`, an HTTP crawl reports the new `assets.broken-share-image`. HTTP crawls request share images after page resources, within `crawl.maxResources`. A site near that limit may now get `assets.request-limit`.
 - Add `open-graph.image-size-mismatch` and `open-graph.image-type-mismatch`: the declared `og:image:width`, `og:image:height` or `og:image:type` differs from the PNG, JPEG, GIF or WebP file. Pages that omit these properties get no finding.
 - Every new code is `warning`, so the default `ci.failOn: ["error"]` gate is unchanged. A project that runs `--fail-on-new` against an older baseline sees existing problems of these kinds as new until the baseline is refreshed. Existing messages, the config, and the contract and report schemas are unchanged.
+- Refresh the AI crawler roster to ai.robots.txt commit `27eea73` (215 agents). The 34 new tokens stay unclassified AI agents. A robots.txt that names one of them and blocks it now gets `robots.ai-crawler-blocked` (info). Upstream keys that start with `__` are usage preferences, not agents, and are left out.
+- End the operator note of a crawler finding with one full stop when the operator name already has one.
+- Bump `actions/setup-node` from 7.1.0 to 7.2.0 in `action.yml`. The existing inputs are unchanged. The new version avoids GitHub API rate limits when it reads the Node version manifest, and the `latest`, `current` and `node` aliases no longer resolve to a prerelease.
+- The published dependency ranges are unchanged. The overrides that move `domutils`, `parse5` and `css-what` to patched versions apply to this repository only, so an install still gets `domutils` 3, `parse5` 7 and `css-what` 6, which have open advisories. An install gets the patched versions once a `cheerio` release uses them.
 
 ## [0.14.1] - 2026-10-29
 
@@ -187,6 +191,7 @@ All notable changes to this project are documented here.
 - Add eleven technical search-quality checks, typed configuration, console/JSON/Markdown reports, and CI exit codes.
 - Validate the tool against `SilesianSolutions/silesiansolutions.com` and `dawidrylko/dawidrylko.com`.
 
+[0.15.0]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.13.0...v0.13.1

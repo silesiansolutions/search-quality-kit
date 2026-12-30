@@ -12,7 +12,7 @@ The kit competes on three properties, and every roadmap item must strengthen at 
 
 The kit is not a second Ahrefs and not a second Lighthouse: no backlink index, no rank tracking, no browser runtime (see [Non-goals](#non-goals)).
 
-## Where the project stands (v0.13)
+## Where the project stands (v0.15)
 
 - deterministic crawl of static output or an HTTP origin, including sitemap indexes, redirects, and orphan detection (v0.2);
 - portable finding baselines with `--fail-on-new` gating, schema-versioned JSON reports, Markdown artifacts, and dependency-free SARIF (v0.3);
@@ -25,7 +25,8 @@ The kit is not a second Ahrefs and not a second Lighthouse: no backlink index, n
 - a default-on agent-readiness check covering `llms.txt` and declarative WebMCP form annotations, kept out of the default error gate (v0.10);
 - a URL graph derived from every crawl, the hreflang check, and root-level Action metadata for the Marketplace (v0.11);
 - a crawler that follows redirects itself and classifies failed requests, redirect and asset integrity checks, canonical-target validation, robots rule matching, the `indexability.non-200` split behind finding code aliases, sitemap hreflang, and warnings for suppressions that match nothing (v0.12);
-- an AI crawler access audit against a vendored ai.robots.txt roster, exact-duplicate detection, and the `errorFreeUrlRate` summary metric (v0.13).
+- an AI crawler access audit against a vendored ai.robots.txt roster, exact-duplicate detection, and the `errorFreeUrlRate` summary metric (v0.13);
+- links to missing page sections, broken share images, and share images whose declared size or type differs from the file (v0.15).
 
 ## Research inputs
 
