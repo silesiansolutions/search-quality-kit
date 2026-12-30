@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- `open-graph.image-property-order` also reports `og:image:alt` before the first `og:image`. A project that runs `--fail-on-new` against an older baseline sees an existing problem of this kind as new until the baseline is refreshed.
+
 ## [0.15.1] - 2026-12-30
 
 - Add `open-graph.image-property-order` (warning): `og:image:width`, `og:image:height` or `og:image:type` stands before the first `og:image`. Until now such properties were skipped without a finding, so a wrong size went unnoticed. A project that runs `--fail-on-new` against an older baseline sees an existing problem of this kind as new until the baseline is refreshed.

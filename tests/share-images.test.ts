@@ -214,7 +214,8 @@ describe("detailsBeforeImage", () => {
     ["empty size", detail("width", "") + a, 0],
     ["only an empty image", detail("width") + og(""), 0],
     ["no image", detail("width"), 0],
-    ["alt text", detail("alt") + a, 0],
+    ["alt text before the image", detail("alt") + a, 1],
+    ["alt text after the image", a + detail("alt"), 0],
   ])("%s", (_, head, count) => {
     expect(detailsBeforeImage(loadHtml(html(head)))).toHaveLength(count);
   });
