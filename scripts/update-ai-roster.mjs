@@ -46,7 +46,9 @@ const copyright = license
   ?.trim();
 if (!copyright) throw new Error("LICENSE has no copyright line");
 
-const entries = Object.keys(roster)
+// Keys such as "__usage_ai-training" are content usage preferences, not agents.
+const tokens = Object.keys(roster).filter((token) => !token.startsWith("__"));
+const entries = tokens
   .sort((a, b) => a.localeCompare(b, "en"))
   .map((token) => {
     const entry = roster[token];
@@ -81,5 +83,5 @@ await writeFile(
   notice.replace(/^- Commit: `[0-9a-f]+`$/m, `- Commit: \`${sha}\``),
 );
 stdout.write(
-  `Wrote ${Object.keys(roster).length} agents from ${repository}@${sha.slice(0, 12)} to ${target}\n`,
+  `Wrote ${tokens.length} agents from ${repository}@${sha.slice(0, 12)} to ${target}\n`,
 );

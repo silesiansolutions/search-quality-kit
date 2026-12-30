@@ -13,11 +13,6 @@ export const aiRosterSource = {
 } as const;
 
 export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
-  "__usage_ai-training": {
-    operator: "Not applicable.",
-    respect: "yes",
-    function: "AI Data Scrapers",
-  },
   AddSearchBot: {
     operator: "Unclear at this time.",
     respect: "unclear",

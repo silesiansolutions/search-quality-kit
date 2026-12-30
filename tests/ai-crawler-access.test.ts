@@ -98,6 +98,22 @@ describe("AI crawler access audit", () => {
     expect(found.some((f) => f.code === "disallow-all")).toBe(true);
   });
 
+  it("ignores usage preferences the upstream list mixes with agents", async () => {
+    const found = await run(
+      "User-agent: *\nAllow: /\n\nUser-agent: __usage_ai-training\nDisallow: /",
+    );
+    expect(ai(found)).toEqual([]);
+  });
+
+  it("ends the operator note with one full stop", async () => {
+    const found = await run(
+      "User-agent: *\nAllow: /\n\nUser-agent: GeneralRetrievalBot\nDisallow: /",
+    );
+    expect(found.map((f) => f.suggestion).join(" ")).toContain(
+      "operated by AxionOrbital Space Inc. If this block",
+    );
+  });
+
   it("reports other roster agents only when robots.txt names them", async () => {
     const found = await run(
       "User-agent: *\nAllow: /\n\nUser-agent: Bytespider\nUser-agent: NotARosterBot\nDisallow: /",
