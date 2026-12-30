@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+- Add `open-graph.image-property-order` (warning): `og:image:width`, `og:image:height` or `og:image:type` stands before the first `og:image`. Until now such properties were skipped without a finding, so a wrong size went unnoticed. A project that runs `--fail-on-new` against an older baseline sees an existing problem of this kind as new until the baseline is refreshed.
+
 ## [0.15.0] - 2026-12-30
 
 - Add `internal-links.missing-section`: a link names a section (`/guide/#install`, `#install`) that the target page does not have. Each missing section of a target URL is one finding that lists the linking pages. Targets that look like app shells are skipped, because their ids may come from JavaScript.

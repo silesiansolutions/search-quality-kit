@@ -1,4 +1,8 @@
-import { shareImages, type ShareImage } from "../crawler/shareImages.js";
+import {
+  detailsBeforeImage,
+  shareImages,
+  type ShareImage,
+} from "../crawler/shareImages.js";
 import type { CrawlResult, PageArtifact } from "../crawler/types.js";
 import type { ImageInfo } from "../utils/imageInfo.js";
 import {
@@ -53,14 +57,38 @@ const canonicalType = (type: string) =>
 export const openGraphCheck: CheckDefinition = {
   name: "openGraph",
   description:
-    "Checks core Open Graph metadata, canonical consistency, and the declared size and type of share images.",
+    "Checks core Open Graph metadata, canonical consistency, and the declared size, type and tag order of share images.",
   run({ crawl, config }) {
     const out = [];
     const realImage = realImages(crawl);
-    const mismatches = new Map<
+    const repeated = new Map<
       string,
-      { code: string; images: Set<string>; pages: Map<string, PageArtifact> }
+      {
+        code: string;
+        suggestion: string;
+        images: Set<string>;
+        pages: Map<string, PageArtifact>;
+      }
     >();
+    const report = (
+      page: PageArtifact,
+      code: string,
+      message: string,
+      suggestion: string,
+      image?: string,
+    ) => {
+      const entry = repeated.get(message) ?? {
+        code,
+        suggestion,
+        images: new Set<string>(),
+        pages: new Map<string, PageArtifact>(),
+      };
+      if (image) entry.images.add(image);
+      entry.pages.set(page.url, page);
+      repeated.set(message, entry);
+    };
+    const fromFile =
+      "Generate og:image:width, og:image:height and og:image:type from the published file.";
     for (const p of crawl.pages) {
       const $ = loadHtml(p.html),
         o = pageOptions(p);
@@ -159,19 +187,17 @@ export const openGraphCheck: CheckDefinition = {
             o,
           ),
         );
+      const misplaced = detailsBeforeImage($);
+      if (misplaced.length)
+        report(
+          p,
+          "image-property-order",
+          `Declared before og:image, so parsers can ignore it: ${misplaced.join(", ")}.`,
+          "Put og:image first, then the properties that describe it.",
+        );
       for (const declared of shareImages($, p.url)) {
         const real = realImage(declared.url);
         if (!real) continue;
-        const report = (code: string, message: string) => {
-          const entry = mismatches.get(message) ?? {
-            code,
-            images: new Set<string>(),
-            pages: new Map<string, PageArtifact>(),
-          };
-          entry.images.add(declared.url);
-          entry.pages.set(p.url, p);
-          mismatches.set(message, entry);
-        };
         // A host may convert /card.png?w=1200; the built file is the original.
         if (
           crawl.mode === "static" &&
@@ -181,33 +207,32 @@ export const openGraphCheck: CheckDefinition = {
         const size = sizeMismatch(declared, real);
         if (size)
           report(
+            p,
             "image-size-mismatch",
             `og:image is declared as ${size}, but the file is ${real.width}x${real.height}.`,
+            fromFile,
+            declared.url,
           );
         if (declared.type && canonicalType(declared.type) !== real.type)
           report(
+            p,
             "image-type-mismatch",
             `og:image:type is '${declared.type}', but the file is ${real.type}.`,
+            fromFile,
+            declared.url,
           );
       }
     }
     // One template error usually repeats on every page, so it is one finding.
-    for (const [message, { code, images, pages }] of mismatches) {
+    for (const [message, { code, suggestion, images, pages }] of repeated) {
       const [first, ...others] = [...pages.values()].sort((a, b) =>
         a.url < b.url ? -1 : 1,
       );
       out.push(
-        finding(
-          "open-graph",
-          code,
-          "warning",
-          message,
-          "Generate og:image:width, og:image:height and og:image:type from the published file.",
-          {
-            ...pageOptions(first!),
-            relatedUrls: [...images, ...others.map((page) => page.url)],
-          },
-        ),
+        finding("open-graph", code, "warning", message, suggestion, {
+          ...pageOptions(first!),
+          relatedUrls: [...images, ...others.map((page) => page.url)],
+        }),
       );
     }
     return out;
