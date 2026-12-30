@@ -6,13 +6,18 @@ export interface AiRosterEntry {
 
 export const aiRosterSource = {
   repository: "https://github.com/ai-robots-txt/ai.robots.txt",
-  commit: "9ad8a47e23f7689ec3ea2423a47569d0bb91bdaf",
-  committedAt: "2026-10-03T03:02:07Z",
+  commit: "27eea73c832aafed8d6951b9c0b8c6d95609480e",
+  committedAt: "2026-12-30T12:50:10Z",
   license: "MIT",
   copyright: "Copyright (c) 2024 ai.robots.txt",
 } as const;
 
 export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
+  "__usage_ai-training": {
+    operator: "Not applicable.",
+    respect: "yes",
+    function: "AI Data Scrapers",
+  },
   AddSearchBot: {
     operator: "Unclear at this time.",
     respect: "unclear",
@@ -27,6 +32,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "The Agent Times",
     respect: "unclear",
     function: "Data Scraper from RSS Feeds.",
+  },
+  "AGI Agent": {
+    operator: "AGI, Inc",
+    respect: "unclear",
+    function: "AI Agents",
   },
   AI2Bot: {
     operator: "Ai2",
@@ -182,6 +192,12 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "no",
     function: "LLM training.",
   },
+  "CartAI Agentic Commerce": {
+    operator:
+      "CartAI that accesses online stores to support user-directed shopping and checkout workflows",
+    respect: "unclear",
+    function: "AI Agents",
+  },
   CCBot: {
     operator: "Common Crawl Foundation",
     respect: "yes",
@@ -207,6 +223,16 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "OpenAI",
     respect: "yes",
     function: "AI Assistants",
+  },
+  ClarityBot: {
+    operator: "Clarity",
+    respect: "unclear",
+    function: "AI Search Crawlers",
+  },
+  "Claude-Agent": {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Agents",
   },
   "Claude-Code": {
     operator: "Unclear at this time.",
@@ -234,6 +260,12 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "yes",
     function: "Scrapes data to train Anthropic's AI products.",
   },
+  CledaraBot: {
+    operator:
+      "Cledara that visits SaaS providers to complete customer-approved administrative tasks, including invoice collection and user managem…",
+    respect: "unclear",
+    function: "AI Agents",
+  },
   "Cloudflare-AutoRAG": {
     operator: "Cloudflare",
     respect: "yes",
@@ -251,6 +283,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     function: "AI Data Scrapers",
   },
   Code: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Coding Agents",
+  },
+  Codex: {
     operator: "Unclear at this time.",
     respect: "unclear",
     function: "AI Coding Agents",
@@ -317,6 +354,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "yes",
     function: "AI Assistants",
   },
+  Dot: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Agents",
+  },
   DoubaoBot: {
     operator: "ByteDance",
     respect: "unclear",
@@ -337,6 +379,16 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "unclear",
     function: "Data collection to support AI-powered products.",
   },
+  ElevenlabsBot: {
+    operator: "ElevenLabs",
+    respect: "yes",
+    function: "AI Assistants",
+  },
+  ElevenlabsCrawler: {
+    operator: "ElevenLabs",
+    respect: "yes",
+    function: "AI Data Scraper",
+  },
   ERNIEBot: {
     operator: "Baidu",
     respect: "unclear",
@@ -352,6 +404,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "Exa",
     respect: "unclear",
     function: "AI Search Crawlers",
+  },
+  ExaUser: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Assistants",
   },
   FacebookBot: {
     operator: "Meta/Facebook",
@@ -375,6 +432,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "yes",
     function: "AI Data Providers",
   },
+  FreeSerpAIBot: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Search Crawlers",
+  },
   FriendlyCrawler: {
     operator: "Unknown",
     respect: "yes",
@@ -391,6 +453,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "Unclear at this time.",
     respect: "unclear",
     function: "AI Assistants",
+  },
+  GeneralRetrievalBot: {
+    operator: "AxionOrbital Space Inc.",
+    respect: "yes",
+    function: "AI Search Crawlers",
   },
   "Google-Agent": {
     operator: "Unclear at this time.",
@@ -417,6 +484,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "Unclear at this time.",
     respect: "unclear",
     function: "AI Coding Agents",
+  },
+  "Google-GeminiNotebook": {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Assistants",
   },
   "Google-NotebookLM": {
     operator: "Unclear at this time.",
@@ -453,10 +525,45 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "yes",
     function: "Scrapes data to train OpenAI's products.",
   },
+  "Grok Bot": {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Agents",
+  },
+  GrokAppAndroid: {
+    operator: "xAI",
+    respect: "unclear",
+    function: "AI Search Crawlers",
+  },
+  GrokBot: {
+    operator: "xAI",
+    respect: "unclear",
+    function: "AI Search Crawlers",
+  },
+  "Haiku-SearchBot": {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Assistants",
+  },
+  HarkBot: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Agents",
+  },
+  HatchFeed: {
+    operator: "Meta",
+    respect: "no",
+    function: "AI Assistants",
+  },
   HenkBot: {
     operator: "Unclear at this time.",
     respect: "unclear",
     function: "AI Data Providers",
+  },
+  Hunyuan: {
+    operator: "Tencent",
+    respect: "unclear",
+    function: "Hunyuan is a training crawler operated by Tencent.",
   },
   iAskBot: {
     operator: "Unclear at this time.",
@@ -493,6 +600,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "img2dataset",
     respect: "unclear",
     function: "Scrapes images for use in LLMs.",
+  },
+  Instinct: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Agents",
   },
   ISSCyberRiskCrawler: {
     operator: "ISS-Corporate",
@@ -568,6 +680,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "unclear",
     function: "AI Data Scrapers",
   },
+  "Liner-User": {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Assistants",
+  },
   LinerBot: {
     operator: "Unclear at this time.",
     respect: "unclear",
@@ -613,6 +730,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "unclear",
     function: "AI Assistants",
   },
+  MiniMaxAgent: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Agents",
+  },
   "MistralAI-Index": {
     operator: "Mistral AI",
     respect: "yes",
@@ -634,11 +756,21 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "yes",
     function: "Takes action based on user prompts.",
   },
+  MoonshotBot: {
+    operator: "Kimi",
+    respect: "unclear",
+    function: "MoonshotBot is a training crawler.",
+  },
   "Mozilla-Tabstack": {
     operator:
       "Mozilla that performs programmatic, AI-driven interactions with web content through Tabstack",
     respect: "yes",
     function: "AI Data Providers",
+  },
+  Muse: {
+    operator: "Unclear at this time.",
+    respect: "unclear",
+    function: "AI Agents",
   },
   MyCentralAIScraperBot: {
     operator: "Unclear at this time.",
@@ -650,6 +782,11 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
       "Naget Inc (founded by Chris Samarinas, headquarter in Amherst, Massachusetts)",
     respect: "unclear",
     function: "AI data scraper",
+  },
+  nbot: {
+    operator: "NBot",
+    respect: "unclear",
+    function: "AI Search Crawlers",
   },
   "netEstate Imprint Crawler": {
     operator: "netEstate",
@@ -720,6 +857,12 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "Panscient",
     respect: "yes",
     function: "Data collection and analysis using machine learning and AI.",
+  },
+  "Payhawk Invoice Fetching Agent": {
+    operator:
+      "Payhawk that retrieves invoices from supplier websites for users and attaches them to expense records",
+    respect: "unclear",
+    function: "AI Agents",
   },
   "Perplexity-User": {
     operator: "Perplexity",
@@ -802,10 +945,20 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "yes",
     function: "Uses data gathered in AI development and information analysis.",
   },
+  Scout: {
+    operator: "Project Scout",
+    respect: "unclear",
+    function: "AI Search Crawlers",
+  },
   Scrapy: {
     operator: "Zyte",
     respect: "unclear",
     function: "Scrapes data for a variety of uses including training AI.",
+  },
+  ScryBot: {
+    operator: "Scry",
+    respect: "unclear",
+    function: "Used with AI agents to scrape data for answers to queries",
   },
   "SemrushBot-OCOB": {
     operator: "Semrush",
@@ -832,10 +985,25 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "unclear",
     function: "Extracts data for a variety of uses including training AI.",
   },
+  "Sofya-User": {
+    operator: "Sofya",
+    respect: "yes",
+    function: "Web search, fetch, extract and research API for AI agents.",
+  },
+  SofyaBot: {
+    operator: "Sofya",
+    respect: "yes",
+    function: "Web search, fetch, extract and research API for AI agents.",
+  },
   Spider: {
     operator: "Unclear at this time.",
     respect: "unclear",
     function: "AI Data Scrapers",
+  },
+  SunriseTranscriptionReach: {
+    operator: "Sunrise Transcription",
+    respect: "unclear",
+    function: "AI data scraper for medical transcription",
   },
   TavilyBot: {
     operator: "Unclear at this time.",
@@ -920,6 +1088,12 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     respect: "unclear",
     function: "Undocumented AI Agents",
   },
+  "xAI-Grok": {
+    operator: "xAI",
+    respect: "unclear",
+    function:
+      "xAI-Grok is an xAI crawler token associated with Grok content collection.",
+  },
   YaK: {
     operator: "Meltwater",
     respect: "unclear",
@@ -935,6 +1109,12 @@ export const aiRoster: Readonly<Record<string, AiRosterEntry>> = {
     operator: "Yandex",
     respect: "yes",
     function: "Scrapes/analyzes data for the YandexGPT LLM.",
+  },
+  YiBot: {
+    operator: "01.ai, an AI company founded by Kai-Fu Lee.",
+    respect: "unclear",
+    function:
+      "This bot crawls the web to gather data and content for indexation and AI model training.",
   },
   YiyanBot: {
     operator: "Baidu that fetches web content for the yiyan",
