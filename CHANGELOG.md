@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## [0.15.1] - 2026-12-30
 
 - Add `open-graph.image-property-order` (warning): `og:image:width`, `og:image:height` or `og:image:type` stands before the first `og:image`. Until now such properties were skipped without a finding, so a wrong size went unnoticed. A project that runs `--fail-on-new` against an older baseline sees an existing problem of this kind as new until the baseline is refreshed.
 
@@ -195,6 +195,7 @@ All notable changes to this project are documented here.
 - Add eleven technical search-quality checks, typed configuration, console/JSON/Markdown reports, and CI exit codes.
 - Validate the tool against `SilesianSolutions/silesiansolutions.com` and `dawidrylko/dawidrylko.com`.
 
+[0.15.1]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/silesiansolutions/search-quality-kit/compare/v0.13.1...v0.14.0
