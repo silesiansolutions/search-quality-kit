@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-- `open-graph.image-property-order` also reports `og:image:alt` before the first `og:image`. A project that runs `--fail-on-new` against an older baseline sees an existing problem of this kind as new until the baseline is refreshed.
+- `open-graph.image-property-order` also reports `og:image:alt` before the first `og:image`. A project that runs `--fail-on-new` against an older baseline sees an existing problem of this kind as new until the baseline is refreshed. A size or type finding already in the baseline is reported as new too when the same page has `og:image:alt` before the image, because its message now lists it.
 
 ## [0.15.1] - 2026-12-30
 
